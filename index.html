@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Data Table</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        tr:nth-child(even) { background-color: #fafafa; }
+        .highlight { background-color: #e8f4fd; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>User Information Directory</h2>
+
+    <table id="userTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Firstname</th>
+                <th>Lastname</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Zipcode</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            </tbody>
+    </table>
+
+    <script>
+        const apiUrl = 'https://jsonplaceholder.typicode.com/users';
+        
+        // Data to be appended at the beginning
+        const personalInfo = {
+            id: 0,
+            firstname: "Sammer Lea",
+            lastname: "Sampilo",
+            username: "sammie",
+            email: "sammerlea.sampilo@gmail.com",
+            address: { zipcode: "7214" },
+            address: { geo: { lat: "8.1231622", lng: "123.7344379" }, zipcode: "7214" }
+        };
+
+        async function fetchAndDisplayUsers() {
+            try {
+                const response = await fetch(apiUrl);
+                const users = await response.json();
+                
+                // Add the personal info to the start of the array
+                users.unshift(personalInfo);
+
+                const tableBody = document.getElementById('tableBody');
+
+                users.forEach(user => {
+                    const row = document.createElement('tr');
+                    
+                    // Highlight the first row (personal info)
+                    if(user.id === 0) row.className = 'highlight';
+
+                    // Note: JSONPlaceholder provides 'name', so we split it 
+                    // or handle the case where firstname/lastname aren't separate keys
+                    const fullName = user.name ? user.name.split(' ') : [user.firstname, user.lastname];
+                    const fname = user.firstname || fullName[0];
+                    const lname = user.lastname || (fullName.length > 1 ? fullName.slice(1).join(' ') : '');
+
+                    row.innerHTML = `
+                        <td>${user.id}</td>
+                        <td>${fname}</td>
+                        <td>${lname}</td>
+                        <td>${user.username}</td>
+                        <td>${user.email}</td>
+                        <td>${user.address.zipcode}</td>
+                        <td>${user.address.geo.lat}</td>
+                        <td>${user.address.geo.lng}</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        fetchAndDisplayUsers();
+    </script>
+</body>
+</html>
